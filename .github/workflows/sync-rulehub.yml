@@ -1,4 +1,4 @@
-name: Sync RuleHub from ios-rules
+name: Sync Ordiluna from ios-rules
 
 on:
   schedule:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sync-rulehub
+  group: sync-ordiluna
   cancel-in-progress: false
 
 jobs:
@@ -35,6 +35,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Already in sync."
           else
-            git commit -m "Sync RuleHub site from ios-rules"
+            git commit -m "Sync Ordiluna site from ios-rules"
             git push
           fi
