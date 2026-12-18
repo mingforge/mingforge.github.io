@@ -15,14 +15,18 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Fetch latest site from ios-rules
         run: |
-          curl -fsSL --retry 3 -o index.html https://raw.githubusercontent.com/mingforge/ios-rules/main/docs/index.html
-          curl -fsSL --retry 3 -o index.json https://raw.githubusercontent.com/mingforge/ios-rules/main/docs/index.json
-          python3 -c "import json; d=json.load(open('index.json')); assert d.get('v')==4, d.get('v')"
-          test -s index.html
+          curl -fsSL --retry 3 -o index.json.new https://raw.githubusercontent.com/mingforge/ios-rules/main/docs/index.json
+          python3 -c "import json; d=json.load(open('index.json.new')); assert d.get('v',0)>=4, d.get('v'); assert d.get('counts')"
+          curl -fsSL --retry 3 -o index.html.new https://raw.githubusercontent.com/mingforge/ios-rules/main/docs/index.html
+          test -s index.html.new
+          grep -q "DATA=decode(" index.html.new
+          mv index.json.new index.json
+          mv index.html.new index.html
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
