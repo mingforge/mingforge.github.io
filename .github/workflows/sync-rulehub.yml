@@ -1,0 +1,36 @@
+name: Sync RuleHub from ios-rules
+
+on:
+  schedule:
+    - cron: "30 21,1,5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-rulehub
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch latest site from ios-rules
+        run: |
+          curl -fsSL --retry 3 -o index.html https://raw.githubusercontent.com/mingforge/ios-rules/main/docs/index.html
+          curl -fsSL --retry 3 -o index.json https://raw.githubusercontent.com/mingforge/ios-rules/main/docs/index.json
+          python3 -c "import json; d=json.load(open('index.json')); assert d.get('v')==4, d.get('v')"
+          test -s index.html
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html index.json
+          if git diff --cached --quiet; then
+            echo "Already in sync."
+          else
+            git commit -m "Sync RuleHub site from ios-rules"
+            git push
+          fi
